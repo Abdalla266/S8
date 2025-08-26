@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر الرشيدي | شحن شدات الألعاب واشتراكات ستارلينك</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --primary:#1a365d; --accent:#ff6b35; --accent-dark:#e55625;
+  --text:#2d3748; --text-light:#718096; --card-bg:#fff; --border:#e2e8f0;
+  --radius:16px; --shadow:0 10px 25px -5px rgba(0,0,0,0.1); --transition:all 0.3s ease;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f5f7fa;color:var(--text);line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+
+header{display:flex;align-items:center;gap:16px;margin-bottom:30px;padding:20px;background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow)}
+header .logo{width:70px;height:70px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#fff;font-size:32px;font-weight:700;border-radius:18px;display:flex;align-items:center;justify-content:center}
+header h1{font-size:24px;color:var(--primary)}
+header p{color:var(--text-light);font-size:14px;margin-top:5px}
+
+/* Tabs */
+.tabs{display:flex;gap:10px;margin-bottom:20px;overflow-x:auto;padding-bottom:10px}
+.tab{padding:10px 20px;background:#e2e8f0;border-radius:12px;cursor:pointer;transition:var(--transition);white-space:nowrap;font-weight:500}
+.tab.active{background:var(--accent);color:#fff}
+.tab:hover:not(.active){background:#cbd5e1}
+
+/* Cards Grid */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card-bg);padding:20px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;transition:var(--transition);text-align:center}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 30px rgba(0,0,0,0.1)}
+.card h3{font-size:16px;color:var(--primary);margin-bottom:12px}
+.card .price{font-weight:700;font-size:18px;color:var(--accent-dark);margin-bottom:8px}
+.tag{display:inline-block;background:#f1f5f9;color:var(--text-light);font-size:11px;padding:3px 8px;border-radius:12px;margin:2px}
+.btn{padding:12px 16px;background:var(--accent);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:600;margin-top:15px;transition:var(--transition)}
+.btn:hover{background:var(--accent-dark);transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--border)}
+.btn.ghost:hover{background:#f8fafc}
+
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal{background:var(--card-bg);border-radius:var(--radius);padding:24px;max-width:500px;width:100%;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);animation:fadeIn 0.3s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+
+/* Responsive */
+@media(max-width:768px){.cards{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo"><i class="fas fa-gamepad"></i></div>
+  <div>
+    <h1>متجر الرشيدي | شحن الألعاب واشتراكات ستارلينك</h1>
+    <p>أفضل الأسعار والشحن الفوري لجميع الباقات</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-cat="pubg">PUBG Mobile</div>
+  <div class="tab" data-cat="ff">Free Fire</div>
+  <div class="tab" data-cat="st">ستارلينك</div>
+  <div class="tab" data-cat="usdt">USDT</div>
+</div>
+
+<div id="cards-container" class="cards">
+  <!-- البطاقات سيتم توليدها هنا بواسطة JS -->
+</div>
+</div>
+
+<!-- Modal -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">تفاصيل الطلب</h3>
+    <div id="modalBody"></div>
+    <div style="display:flex;gap:10px;margin-top:15px">
+      <button class="btn ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn" id="sendBtn">فتح واتساب</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PHONE='+249114842129';
+const BANK='3384137 — عبدالله أحمد عبدالله';
+
+const data={
+  pubg:[
+    {title:'325 شدة',price:'20,000 بنكك',tags:['شحن فوري','أكثر مبيعاً']},
+    {title:'660 شدة',price:'40,000 بنكك',tags:['شحن فوري']},
+    {title:'1800 شدة',price:'100,000 بنكك',tags:['شحن فوري','عرض خاص']}
+  ],
+  ff:[
+    {title:'110 مجوهرة',price:'5,500 بنكك',tags:['شحن فوري']},
+    {title:'583 مجوهرة',price:'22,000 بنكك',tags:['شحن فوري','أكثر مبيعاً']}
+  ],
+  st:[
+    {title:'النيجيري',price:'49,000 NGN — $40 — 144,900 جنيه',tags:['سرعة عالية','اقتصادي']},
+    {title:'الكيني',price:'14,000 KES — $126 — 469,200 جنيه',tags:['سرعة عالية','أكثر مبيعاً']}
+  ],
+  usdt:[
+    {title:'شراء / بيع USDT',price:'تواصل عبر واتساب',tags:[]}
+  ]
+};
+
+// توليد البطاقات
+function renderCards(cat){
+  const container=document.getElementById('cards-container');
+  container.innerHTML='';
+  data[cat].forEach((item,i)=>{
+    const tagsHtml=item.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`
+      <h3>${item.title}</h3>
+      <div class="price">${item.price}</div>
+      <div>${tagsHtml}</div>
+      <button class="btn" onclick="openModal('${cat}','${i}')">شراء الآن</button>
+    `;
+    container.appendChild(card);
+  });
+}
+renderCards('pubg');
+
+// التبديل بين التبويبات
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    renderCards(tab.getAttribute('data-cat'));
+  });
+});
+
+// مودال
+function openModal(cat,i){
+  const item=data[cat][i];
+  const modalBody=document.getElementById('modalBody');
+  if(cat==='pubg' || cat==='ff'){
+    modalBody.innerHTML=`
+      <input id="gameId" placeholder="معرف اللعبة (ID)">
+      <input id="tx" placeholder="رقم العملية / التحويل">
+    `;
+  } else if(cat==='st'){
+    modalBody.innerHTML=`
+      <input id="email" placeholder="البريد الإلكتروني">
+      <input id="pass" placeholder="كلمة المرور">
+    `;
+  } else {
+    modalBody.innerHTML=``;
+  }
+  document.getElementById('modalBack').style.display='flex';
+  
+  document.getElementById('sendBtn').onclick=()=>{
+    let msg='';
+    if(cat==='pubg' || cat==='ff'){
+      const id=document.getElementById('gameId').value.trim();
+      const tx=document.getElementById('tx').value.trim();
+      if(!id || !tx){alert('املأ جميع الحقول'); return;}
+      msg=`السلام عليكم ✨\nأرغب في شراء ${item.title} (${item.price})\nمعرف اللعبة: ${id}\nرقم العملية: ${tx}\nرقم الحساب: ${BANK}`;
+    } else if(cat==='st'){
+      const email=document.getElementById('email').value.trim();
+      const pass=document.getElementById('pass').value.trim();
+      if(!email || !pass){alert('املأ جميع الحقول'); return;}
+      msg=`السلام عليكم ✨\nأرغب في الاشتراك بـ ${item.title} (${item.price})\nالبريد الإلكتروني: ${email}\nكلمة المرور: ${pass}\nرقم الحساب: ${BANK}`;
+    } else if(cat==='usdt'){
+      msg=`السلام عليكم ✨\nأرغب في شراء / بيع USDT\nرقم الحساب: ${BANK}`;
+    }
+    window.open(`https://wa.me/${PHONE.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+  };
+}
+
+function closeModal(){document.getElementById('modalBack').style.display='none'}
+</script>
+</body>
+</html>
